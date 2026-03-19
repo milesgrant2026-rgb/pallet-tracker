@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Northstar Goods — Pallet Tracker</title>
+<style>
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+  :root{
+    --bg:#0d0f18;
+    --surface:#141824;
+    --surface2:#1c2336;
+    --surface3:#222840;
+    --border:#252d42;
+    --border2:#2f3a52;
+    --accent:#6366f1;
+    --accent2:#818cf8;
+    --accent-glow:rgba(99,102,241,.18);
+    --green:#10b981;
+    --green-dim:#059669;
+    --green-bg:rgba(16,185,129,.1);
+    --green-border:rgba(16,185,129,.25);
+    --red:#ef4444;
+    --red-bg:rgba(239,68,68,.1);
+    --red-border:rgba(239,68,68,.25);
+    --amber:#f59e0b;
+    --amber-bg:rgba(245,158,11,.1);
+    --amber-border:rgba(245,158,11,.25);
+    --blue:#38bdf8;
+    --blue-bg:rgba(56,189,248,.1);
+    --text:#f1f5f9;
+    --text2:#94a3b8;
+    --text3:#475569;
+    --nav-h:62px;
+    --radius:14px;
+    --radius-sm:8px;
+    --shadow:0 4px 24px rgba(0,0,0,.4);
+    --shadow-lg:0 8px 40px rgba(0,0,0,.6);
+  }
+
+  html{scroll-behavior:smooth}
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+    min-height:100vh;
+    padding-bottom:calc(var(--nav-h) + 12px);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ── HEADER ── */
+  .header{
+    position:sticky;top:0;z-index:100;
+    background:rgba(13,15,24,.9);
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border);
+    padding:0 20px;
+    height:56px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .header-brand{
+    display:flex;align-items:center;gap:10px;
+  }
+  .header-logo{
+    width:32px;height:32px;border-radius:8px;
+    background:linear-gradient(135deg,var(--accent),#a78bfa);
+    display:flex;align-items:center;justify-content:center;
+    font-size:16px;font-weight:800;color:#fff;letter-spacing:-1px;
+  }
+  .header-title{font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.3px}
+  .header-sub{font-size:11px;color:var(--text3);margin-top:1px}
+  .header-brand-text{display:flex;flex-direction:column}
+
+  /* ── BOTTOM NAV ── */
+  .nav{
+    position:fixed;bottom:0;left:0;right:0;z-index:100;
+    background:rgba(20,24,36,.96);
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    border-top:1px solid var(--border);
+    height:var(--nav-h);
+    display:flex;align-items:stretch;
+    padding:0 4px;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .nav-btn{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:4px;cursor:pointer;border:none;background:none;
+    color:var(--text3);font-size:10px;font-weight:600;letter-spacing:.3px;
+    text-transform:uppercase;transition:color .15s;padding:8px 4px;
+    border-radius:12px;margin:6px 2px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .nav-btn.active{color:var(--accent2)}
+  .nav-btn svg{width:22px;height:22px;transition:transform .15s}
+  .nav-btn.active svg{transform:scale(1.1)}
+  .nav-icon-wrap{position:relative;display:flex;align-items:center;justify-content:center}
+
+  /* ── VIEWS ── */
+  .view{display:none;padding:16px 16px 8px;max-width:700px;margin:0 auto}
+  .view.active{display:block}
+
+  /* ── PAGE TITLE ── */
+  .page-title{
+    font-size:22px;font-weight:800;letter-spacing:-.5px;margin-bottom:4px;
+  }
+  .page-sub{font-size:13px;color:var(--text3);margin-bottom:20px}
+
+  /* ── STAT CARDS GRID ── */
+  .stat-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-bottom:20px;
+  }
+  .stat-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:16px;
+    position:relative;overflow:hidden;
+    transition:transform .15s,box-shadow .15s;
+  }
+  .stat-card:active{transform:scale(.98)}
+  .stat-card.wide{grid-column:1/-1}
+  .stat-card::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:2px;
+    background:var(--accent-color, var(--accent));
+    opacity:.7;
+  }
+  .stat-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+  .stat-value{font-size:24px;font-weight:800;letter-spacing:-.5px;line-height:1}
+  .stat-value.green{color:var(--green)}
+  .stat-value.red{color:var(--red)}
+  .stat-value.amber{color:var(--amber)}
+  .stat-hint{font-size:11px;color:var(--text3);margin-top:4px}
+
+  /* ── PROGRESS BAR ── */
+  .progress-section{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:18px;margin-bottom:20px;
+  }
+  .progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .progress-title{font-size:13px;font-weight:700;color:var(--text2)}
+  .progress-pct{font-size:13px;font-weight:700;color:var(--accent2)}
+  .progress-track{
+    height:10px;background:var(--surface3);border-radius:999px;overflow:hidden;margin-bottom:10px;
+  }
+  .progress-fill{
+    height:100%;border-radius:999px;
+    background:linear-gradient(90deg,var(--accent),var(--green));
+    transition:width .5s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-fill.loss{background:linear-gradient(90deg,var(--red),#f97316)}
+  .progress-labels{display:flex;justify-content:space-between}
+  .progress-lbl{font-size:11px;color:var(--text3)}
+  .progress-lbl span{color:var(--text2);font-weight:600}
+
+  /* ── SECTION HEADERS ── */
+  .section-hdr{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:12px;margin-top:4px;
+  }
+  .section-hdr-title{font-size:15px;font-weight:700;color:var(--text)}
+  .section-hdr-count{
+    font-size:12px;font-weight:600;
+    background:var(--surface3);color:var(--text2);
+    padding:3px 10px;border-radius:999px;
+  }
+
+  /* ── MINI PALLET CARDS (dashboard) ── */
+  .mini-cards{display:flex;flex-direction:column;gap:10px}
+  .mini-card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius-sm);padding:14px 16px;
+    display:flex;align-items:center;justify-content:space-between;
+    cursor:pointer;transition:background .15s,border-color .15s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .mini-card:active{background:var(--surface2)}
+  .mini-card-name{font-size:14px;font-weight:600;margin-bottom:3px}
+  .mini-card-meta{font-size:12px;color:var(--text3)}
+  .mini-card-right{text-align:right}
+  .mini-card-pl{font-size:15px;font-weight:800}
+  .mini-card-pl.green{color:var(--green)}
+  .mini-card-pl.red{color:var(--red)}
+  .mini-card-pl.amber{color:var(--amber)}
+
+  /* ── STATUS BADGE ── */
+  .badge{
+    display:inline-flex;align-items:center;gap:4px;
+    font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;
+    padding:3px 8px;border-radius:999px;
+  }
+  .badge::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.8}
+  .badge.active{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border)}
+  .badge.completed{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+  .badge.loss{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}
+
+  /* ── PALLET CARDS (list view) ── */
+  .pallet-cards{display:flex;flex-direction:column;gap:14px}
+  .pallet-card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);overflow:hidden;
+    cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .pallet-card:active{transform:scale(.99)}
+  .pallet-card.profitable{border-color:var(--green-border)}
+  .pallet-card.loss-card{border-color:var(--red-border)}
+  .pallet-card.in-progress{border-color:var(--amber-border)}
+  .pallet-card-header{
+    padding:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  }
+  .pallet-card-name{font-size:16px;font-weight:700;margin-bottom:4px;letter-spacing:-.2px}
+  .pallet-card-costs{font-size:12px;color:var(--text3)}
+  .pallet-card-pl{
+    text-align:right;flex-shrink:0;
+  }
+  .pallet-card-pl-val{font-size:20px;font-weight:800;letter-spacing:-.5px}
+  .pallet-card-pl-val.green{color:var(--green)}
+  .pallet-card-pl-val.red{color:var(--red)}
+  .pallet-card-pl-val.amber{color:var(--amber)}
+  .pallet-card-pl-lbl{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
+  .pallet-card-footer{
+    border-top:1px solid var(--border);padding:10px 16px;
+    display:flex;gap:16px;align-items:center;
+  }
+  .pallet-card-stat{font-size:12px;color:var(--text3)}
+  .pallet-card-stat strong{color:var(--text2);font-weight:600}
+  .pallet-card-arrow{margin-left:auto;color:var(--text3);font-size:18px}
+
+  /* ── PROJECTED ROW ── */
+  .projected-row{
+    padding:8px 16px 12px;
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:12px;color:var(--text3);
+  }
+  .projected-val{font-size:13px;font-weight:700}
+  .projected-val.green{color:var(--green)}
+  .projected-val.red{color:var(--red)}
+  .projected-val.amber{color:var(--amber)}
+
+  /* ── DETAIL VIEW ── */
+  .detail-back{
+    display:inline-flex;align-items:center;gap:6px;
+    color:var(--accent2);font-size:14px;font-weight:600;
+    cursor:pointer;margin-bottom:16px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .detail-back svg{width:16px;height:16px}
+
+  .detail-hero{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:20px;margin-bottom:16px;
+  }
+  .detail-hero-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;gap:12px}
+  .detail-name{font-size:20px;font-weight:800;letter-spacing:-.4px;margin-bottom:6px}
+  .detail-notes{font-size:13px;color:var(--text3);margin-top:4px}
+  .detail-cost-row{display:flex;gap:12px;flex-wrap:wrap}
+  .detail-cost-chip{
+    background:var(--surface2);border:1px solid var(--border2);
+    border-radius:var(--radius-sm);padding:8px 12px;flex:1;min-width:90px;
+  }
+  .detail-cost-lbl{font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+  .detail-cost-val{font-size:16px;font-weight:700}
+
+  .pl-panel{
+    background:var(--surface2);border:1px solid var(--border2);
+    border-radius:var(--radius);padding:16px;margin-bottom:16px;
+  }
+  .pl-panel-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:12px}
+  .pl-rows{display:flex;flex-direction:column;gap:8px}
+  .pl-row{display:flex;justify-content:space-between;align-items:center}
+  .pl-row-lbl{font-size:13px;color:var(--text2)}
+  .pl-row-val{font-size:14px;font-weight:700}
+  .pl-row-val.green{color:var(--green)}
+  .pl-row-val.red{color:var(--red)}
+  .pl-row-val.amber{color:var(--amber)}
+  .pl-divider{height:1px;background:var(--border);margin:4px 0}
+  .pl-total-row{display:flex;justify-content:space-between;align-items:center}
+  .pl-total-lbl{font-size:14px;font-weight:700;color:var(--text)}
+  .pl-total-val{font-size:20px;font-weight:800;letter-spacing:-.5px}
+
+  /* ── ITEMS SECTION ── */
+  .items-section{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);overflow:hidden;margin-bottom:14px;
+  }
+  .items-section-hdr{
+    padding:14px 16px;display:flex;align-items:center;justify-content:space-between;
+    border-bottom:1px solid var(--border);
+  }
+  .items-section-title{font-size:14px;font-weight:700}
+  .items-section-total{font-size:14px;font-weight:700;color:var(--green)}
+  .items-section-total.unsold{color:var(--amber)}
+  .items-list{padding:0}
+  .item-row{
+    padding:12px 16px;display:flex;align-items:center;justify-content:space-between;
+    border-bottom:1px solid var(--border);transition:background .1s;
+  }
+  .item-row:last-child{border-bottom:none}
+  .item-row-left{flex:1;min-width:0}
+  .item-name{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item-date{font-size:11px;color:var(--text3);margin-top:2px}
+  .item-price{font-size:15px;font-weight:700;flex-shrink:0;margin-left:12px}
+  .item-price.sold{color:var(--green)}
+  .item-price.unsold{color:var(--amber)}
+  .item-delete{
+    background:none;border:none;cursor:pointer;color:var(--text3);
+    padding:4px;margin-left:8px;border-radius:4px;
+    font-size:16px;line-height:1;transition:color .15s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .item-delete:active{color:var(--red)}
+  .items-empty{padding:24px 16px;text-align:center;color:var(--text3);font-size:13px}
+
+  .add-item-btn{
+    width:100%;padding:14px;border:none;
+    background:var(--surface2);color:var(--accent2);
+    font-size:14px;font-weight:600;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    transition:background .15s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .add-item-btn:active{background:var(--surface3)}
+  .add-item-btn svg{width:16px;height:16px}
+
+  /* ── FORMS ── */
+  .form-card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:20px;
+  }
+  .form-group{margin-bottom:18px}
+  .form-label{
+    display:block;font-size:12px;font-weight:700;
+    text-transform:uppercase;letter-spacing:.5px;color:var(--text3);
+    margin-bottom:8px;
+  }
+  .form-input,.form-textarea,.form-select{
+    width:100%;padding:12px 14px;
+    background:var(--surface2);border:1px solid var(--border2);
+    border-radius:var(--radius-sm);color:var(--text);
+    font-size:15px;font-family:inherit;
+    transition:border-color .15s,box-shadow .15s;
+    outline:none;-webkit-appearance:none;
+  }
+  .form-input:focus,.form-textarea:focus,.form-select:focus{
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px var(--accent-glow);
+  }
+  .form-textarea{resize:vertical;min-height:80px;line-height:1.5}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .form-hint{font-size:11px;color:var(--text3);margin-top:5px}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:14px 24px;border-radius:var(--radius-sm);
+    font-size:15px;font-weight:700;cursor:pointer;border:none;
+    transition:transform .1s,opacity .15s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn-primary{
+    background:linear-gradient(135deg,var(--accent),#7c3aed);
+    color:#fff;width:100%;
+    box-shadow:0 4px 20px rgba(99,102,241,.35);
+  }
+  .btn-secondary{
+    background:var(--surface2);color:var(--text2);
+    border:1px solid var(--border2);width:100%;
+  }
+  .btn-danger{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border);font-size:13px;padding:10px 16px}
+
+  /* ── MODAL ── */
+  .modal-overlay{
+    position:fixed;inset:0;z-index:200;
+    background:rgba(0,0,0,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    display:flex;align-items:flex-end;justify-content:center;
+    opacity:0;pointer-events:none;transition:opacity .2s;
+  }
+  .modal-overlay.open{opacity:1;pointer-events:all}
+  .modal{
+    background:var(--surface);border:1px solid var(--border2);
+    border-radius:20px 20px 0 0;
+    padding:24px 20px;width:100%;max-width:500px;
+    transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);
+    padding-bottom:calc(24px + env(safe-area-inset-bottom));
+    max-height:90vh;overflow-y:auto;
+  }
+  .modal-overlay.open .modal{transform:translateY(0)}
+  .modal-handle{width:36px;height:4px;background:var(--border2);border-radius:999px;margin:0 auto 20px}
+  .modal-title{font-size:18px;font-weight:800;margin-bottom:20px;letter-spacing:-.3px}
+  .modal-actions{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+
+  /* ── CONFIRM DELETE ── */
+  .confirm-overlay{
+    position:fixed;inset:0;z-index:300;
+    background:rgba(0,0,0,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    display:flex;align-items:center;justify-content:center;padding:20px;
+    opacity:0;pointer-events:none;transition:opacity .2s;
+  }
+  .confirm-overlay.open{opacity:1;pointer-events:all}
+  .confirm-box{
+    background:var(--surface2);border:1px solid var(--border2);
+    border-radius:var(--radius);padding:24px;width:100%;max-width:320px;
+    transform:scale(.95);transition:transform .2s;
+  }
+  .confirm-overlay.open .confirm-box{transform:scale(1)}
+  .confirm-title{font-size:16px;font-weight:700;margin-bottom:8px}
+  .confirm-body{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.5}
+  .confirm-actions{display:flex;gap:10px}
+  .confirm-actions .btn{flex:1}
+
+  /* ── TOAST ── */
+  .toast-wrap{
+    position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:400;
+    display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;
+  }
+  .toast{
+    background:var(--surface2);border:1px solid var(--border2);
+    color:var(--text);font-size:13px;font-weight:600;
+    padding:10px 18px;border-radius:999px;
+    box-shadow:var(--shadow);
+    animation:toastIn .25s ease,toastOut .3s ease 1.8s forwards;
+    white-space:nowrap;
+  }
+  .toast.success{border-color:var(--green-border);color:var(--green)}
+  @keyframes toastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes toastOut{from{opacity:1}to{opacity:0;transform:translateY(-8px)}}
+
+  /* ── EMPTY STATES ── */
+  .empty-state{
+    text-align:center;padding:48px 24px;
+    color:var(--text3);
+  }
+  .empty-state-icon{font-size:40px;margin-bottom:12px}
+  .empty-state-title{font-size:16px;font-weight:700;color:var(--text2);margin-bottom:6px}
+  .empty-state-sub{font-size:13px;line-height:1.5}
+
+  /* ── STATUS TOGGLE ── */
+  .status-toggle{
+    display:flex;gap:8px;
+  }
+  .status-toggle-btn{
+    flex:1;padding:10px;border-radius:var(--radius-sm);
+    font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;
+    cursor:pointer;border:1px solid var(--border2);background:var(--surface2);color:var(--text3);
+    transition:all .15s;
+  }
+  .status-toggle-btn.sel-active{background:var(--amber-bg);border-color:var(--amber-border);color:var(--amber)}
+  .status-toggle-btn.sel-completed{background:var(--green-bg);border-color:var(--green-border);color:var(--green)}
+
+  /* ── SCROLL HINT ── */
+  ::-webkit-scrollbar{width:4px;height:4px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:999px}
+
+  /* ── ANIMATIONS ── */
+  .fade-in{animation:fadeIn .2s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ── RESPONSIVE ── */
+  @media(min-width:600px){
+    body{padding-bottom:0}
+    .nav{bottom:auto;top:56px;border-top:none;border-bottom:1px solid var(--border);
+      height:48px;flex-direction:row;justify-content:center;gap:0;
+      padding:0 20px;background:rgba(20,24,36,.92)}
+    .nav-btn{flex-direction:row;gap:8px;font-size:13px;flex:none;padding:0 20px;margin:0;border-radius:0}
+    .nav-btn svg{width:18px;height:18px}
+    .header{top:0}
+    body{padding-top:0}
+    .view{padding:24px 24px 12px}
+    .stat-grid{grid-template-columns:repeat(3,1fr)}
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-brand">
+    <div class="header-logo">N</div>
+    <div class="header-brand-text">
+      <div class="header-title">Northstar Goods</div>
+      <div class="header-sub">Pallet Tracker</div>
+    </div>
+  </div>
+</header>
+
+<!-- BOTTOM NAV -->
+<nav class="nav">
+  <button class="nav-btn active" data-view="dashboard" onclick="navigate('dashboard')">
+    <div class="nav-icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+    </div>
+    Dashboard
+  </button>
+  <button class="nav-btn" data-view="pallets" onclick="navigate('pallets')">
+    <div class="nav-icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/>
+        <line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/>
+      </svg>
+    </div>
+    Pallets
+  </button>
+  <button class="nav-btn" data-view="add-pallet" onclick="navigate('add-pallet')">
+    <div class="nav-icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+      </svg>
+    </div>
+    Add Pallet
+  </button>
+</nav>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ══════════════════════════════════════════
+     VIEW: DASHBOARD
+══════════════════════════════════════════ -->
+<div class="view active" id="view-dashboard">
+  <div class="page-title">Dashboard</div>
+  <div class="page-sub" id="dash-date"></div>
+  <div class="stat-grid" id="dash-stats"></div>
+  <div class="progress-section" id="dash-progress"></div>
+  <div class="section-hdr">
+    <div class="section-hdr-title">Pallets Overview</div>
+    <div class="section-hdr-count" id="dash-count"></div>
+  </div>
+  <div class="mini-cards" id="dash-mini-cards"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     VIEW: PALLETS LIST
+══════════════════════════════════════════ -->
+<div class="view" id="view-pallets">
+  <div class="page-title">All Pallets</div>
+  <div class="page-sub">Tap a pallet to view details</div>
+  <div class="pallet-cards" id="pallet-cards-list"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     VIEW: PALLET DETAIL
+══════════════════════════════════════════ -->
+<div class="view" id="view-detail">
+  <div class="detail-back" onclick="navigate('pallets')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 12H5m7-7l-7 7 7 7"/>
+    </svg>
+    All Pallets
+  </div>
+  <div id="detail-content"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     VIEW: ADD PALLET
+══════════════════════════════════════════ -->
+<div class="view" id="view-add-pallet">
+  <div class="page-title">Add Pallet</div>
+  <div class="page-sub">Log a new liquidation pallet</div>
+  <div class="form-card fade-in">
+    <div class="form-group">
+      <label class="form-label">Pallet Name</label>
+      <input type="text" class="form-input" id="inp-name" placeholder="e.g. Exercise Equipment O6">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Purchase Cost</label>
+        <input type="number" class="form-input" id="inp-purchase" placeholder="0.00" step="0.01" min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Shipping Cost</label>
+        <input type="number" class="form-input" id="inp-shipping" placeholder="0.00" step="0.01" min="0">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      <div class="status-toggle">
+        <button class="status-toggle-btn sel-active" id="btn-status-active" onclick="setFormStatus('active')">Active</button>
+        <button class="status-toggle-btn" id="btn-status-completed" onclick="setFormStatus('completed')">Completed</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <textarea class="form-textarea" id="inp-notes" placeholder="Any notes about this pallet…"></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="submitPallet()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Add Pallet
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MODAL: ADD SALE
+══════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-sale" onclick="closeModal('modal-sale')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Sale</div>
+    <div class="form-group">
+      <label class="form-label">Item Name</label>
+      <input type="text" class="form-input" id="sale-name" placeholder="e.g. Treadmill">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Sale Price</label>
+        <input type="number" class="form-input" id="sale-price" placeholder="0.00" step="0.01" min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date Sold</label>
+        <input type="date" class="form-input" id="sale-date">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="submitSale()">Log Sale</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-sale')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MODAL: ADD UNSOLD ITEM
+══════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-unsold" onclick="closeModal('modal-unsold')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Unsold Item</div>
+    <div class="form-group">
+      <label class="form-label">Item Name</label>
+      <input type="text" class="form-input" id="unsold-name" placeholder="e.g. Treadmill">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Estimated Value</label>
+      <input type="number" class="form-input" id="unsold-value" placeholder="0.00" step="0.01" min="0">
+      <div class="form-hint">Your estimate of what this item could sell for</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="submitUnsold()">Add Item</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-unsold')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MODAL: EDIT PALLET
+══════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-edit" onclick="closeModal('modal-edit')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Edit Pallet</div>
+    <div class="form-group">
+      <label class="form-label">Pallet Name</label>
+      <input type="text" class="form-input" id="edit-name">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Purchase Cost</label>
+        <input type="number" class="form-input" id="edit-purchase" step="0.01" min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Shipping Cost</label>
+        <input type="number" class="form-input" id="edit-shipping" step="0.01" min="0">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      <div class="status-toggle">
+        <button class="status-toggle-btn" id="edit-btn-active" onclick="setEditStatus('active')">Active</button>
+        <button class="status-toggle-btn" id="edit-btn-completed" onclick="setEditStatus('completed')">Completed</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <textarea class="form-textarea" id="edit-notes"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="submitEdit()">Save Changes</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-edit')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <div class="confirm-title" id="confirm-title">Are you sure?</div>
+    <div class="confirm-body" id="confirm-body">This cannot be undone.</div>
+    <div class="confirm-actions">
+      <button class="btn btn-secondary" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-danger" id="confirm-ok" onclick="runConfirm()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════
+const STORAGE_KEY = 'northstar-pallets-v2';
+let state = { pallets: [] };
+let currentPalletId = null;
+let currentView = 'dashboard';
+let formStatus = 'active';
+let editStatus = 'active';
+let confirmCallback = null;
+
+function gid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+function ago(n) {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return d.toISOString().split('T')[0];
+}
+
+function getDefaultState() {
+  return {
+    pallets: [
+      {
+        id: 'p1', name: 'Exercise Equipment O1',
+        purchaseCost: 176, shippingCost: 343.39,
+        notes: 'First pallet — exercise equipment lot. Fully cleared.',
+        status: 'completed', dateAdded: ago(65),
+        soldItems: [
+          { id: gid(), name: 'Treadmill', price: 200, date: ago(60) },
+          { id: gid(), name: 'Dumbbell Rack', price: 150, date: ago(57) },
+          { id: gid(), name: 'Foam Flooring', price: 80, date: ago(55) },
+          { id: gid(), name: 'Adjustable Dumbbells', price: 120, date: ago(52) },
+          { id: gid(), name: 'Echelon Bike', price: 300, date: ago(49) },
+          { id: gid(), name: 'Stair Stepper', price: 150, date: ago(46) },
+          { id: gid(), name: 'Home Gym', price: 250, date: ago(42) },
+          { id: gid(), name: 'Nordic Bike', price: 300, date: ago(38) },
+        ],
+        unsoldItems: []
+      },
+      {
+        id: 'p2', name: 'Headphones O2',
+        purchaseCost: 3610, shippingCost: 163.30,
+        notes: 'Large headphones lot — Sony, JBL, AKG. Still selling down JBL inventory.',
+        status: 'active', dateAdded: ago(50),
+        soldItems: [
+          // Sony sales
+          { id: gid(), name: 'Sony Headphones', price: 175,    date: ago(48) },
+          { id: gid(), name: 'Sony Headphones', price: 175,    date: ago(48) },
+          { id: gid(), name: 'Sony Headphones', price: 150,    date: ago(46) },
+          { id: gid(), name: 'Sony Headphones', price: 150,    date: ago(46) },
+          { id: gid(), name: 'Sony Headphones', price: 150,    date: ago(44) },
+          { id: gid(), name: 'Sony Headphones', price: 132,    date: ago(43) },
+          { id: gid(), name: 'Sony Headphones', price: 120,    date: ago(42) },
+          { id: gid(), name: 'Sony Headphones', price: 121.51, date: ago(41) },
+          { id: gid(), name: 'Sony Headphones', price: 200,    date: ago(40) },
+          { id: gid(), name: 'Sony Headphones', price: 151,    date: ago(38) },
+          { id: gid(), name: 'Sony Headphones', price: 152.71, date: ago(36) },
+          { id: gid(), name: 'Sony Headphones', price: 165,    date: ago(34) },
+          { id: gid(), name: 'Sony Headphones', price: 160,    date: ago(32) },
+          // JBL sales
+          { id: gid(), name: 'JBL Headphones', price: 41.33, date: ago(46) },
+          { id: gid(), name: 'JBL Headphones', price: 41.33, date: ago(46) },
+          { id: gid(), name: 'JBL Headphones', price: 41.33, date: ago(46) },
+          { id: gid(), name: 'JBL Headphones', price: 40,    date: ago(44) },
+          { id: gid(), name: 'JBL Headphones', price: 40,    date: ago(44) },
+          { id: gid(), name: 'JBL Headphones', price: 40,    date: ago(44) },
+          { id: gid(), name: 'JBL Headphones', price: 9.50,  date: ago(43) },
+          { id: gid(), name: 'JBL Headphones', price: 30,    date: ago(42) },
+          { id: gid(), name: 'JBL Headphones', price: 21.50, date: ago(41) },
+          { id: gid(), name: 'JBL Headphones', price: 21.50, date: ago(41) },
+          { id: gid(), name: 'JBL Headphones', price: 21.50, date: ago(41) },
+          { id: gid(), name: 'JBL Headphones', price: 25,    date: ago(39) },
+          { id: gid(), name: 'JBL Headphones', price: 25,    date: ago(39) },
+          { id: gid(), name: 'JBL Headphones', price: 30,    date: ago(37) },
+          { id: gid(), name: 'JBL Headphones', price: 30,    date: ago(37) },
+          { id: gid(), name: 'JBL Headphones', price: 19.11, date: ago(35) },
+          { id: gid(), name: 'JBL Headphones', price: 19.11, date: ago(35) },
+          // AKG
+          { id: gid(), name: 'AKG Headphones', price: 89.50, date: ago(33) },
+          { id: gid(), name: 'AKG Headphones', price: 93,    date: ago(30) },
+        ],
+        unsoldItems: [
+          { id: gid(), name: 'Sony Headphones', estimatedValue: 154 },
+          { id: gid(), name: 'Sony Headphones', estimatedValue: 154 },
+          { id: gid(), name: 'Sony Headphones', estimatedValue: 154 },
+          { id: gid(), name: 'Sony Headphones', estimatedValue: 154 },
+          { id: gid(), name: 'JBL Live 675NC', estimatedValue: 29 },
+          { id: gid(), name: 'JBL Live 675NC', estimatedValue: 29 },
+          { id: gid(), name: 'JBL Live 675NC', estimatedValue: 29 },
+          { id: gid(), name: 'JBL Live 675NC', estimatedValue: 29 },
+          { id: gid(), name: 'JBL Live 675NC', estimatedValue: 29 },
+          { id: gid(), name: 'JBL Live 675NC', estimatedValue: 29 },
+          { id: gid(), name: 'JBL Live 675NC', estimatedValue: 29 },
+          { id: gid(), name: 'JBL Live 675NC', estimatedValue: 29 },
+          { id: gid(), name: 'JBL Live 675NC', estimatedValue: 29 },
+          { id: gid(), name: 'JBL Live 675NC', estimatedValue: 29 },
+          { id: gid(), name: 'JBL Live 675NC', estimatedValue: 29 },
+          { id: gid(), name: 'JBL Live 675NC', estimatedValue: 29 },
+          { id: gid(), name: 'JBL Live 675NC', estimatedValue: 29 },
+          { id: gid(), name: 'JBL Live 675NC', estimatedValue: 29 },
+          { id: gid(), name: 'JBL Live 675NC', estimatedValue: 29 },
+          { id: gid(), name: 'JBL Live 675NC', estimatedValue: 29 },
+          { id: gid(), name: 'JBL Live 675NC', estimatedValue: 29 },
+          { id: gid(), name: 'JBL Live 675NC', estimatedValue: 29 },
+          { id: gid(), name: 'JBL Live 675NC', estimatedValue: 29 },
+        ]
+      },
+      {
+        id: 'p3', name: 'Exercise Equipment O3',
+        purchaseCost: 611, shippingCost: 434.97,
+        notes: 'Second exercise equipment pallet. Good variety of items.',
+        status: 'active', dateAdded: ago(40),
+        soldItems: [
+          { id: gid(), name: 'Spin Bike',           price: 150,   date: ago(38) },
+          { id: gid(), name: 'Weight Bench',         price: 120,   date: ago(37) },
+          { id: gid(), name: 'Dumbbell Set',         price: 80,    date: ago(36) },
+          { id: gid(), name: 'Resistance Bands',     price: 25,    date: ago(35) },
+          { id: gid(), name: 'Pull-up Bar',          price: 35,    date: ago(34) },
+          { id: gid(), name: 'Rowing Machine',       price: 200,   date: ago(33) },
+          { id: gid(), name: 'Exercise Mat',         price: 30,    date: ago(32) },
+          { id: gid(), name: 'Kettlebell Set',       price: 75,    date: ago(31) },
+          { id: gid(), name: 'Jump Rope Set',        price: 15,    date: ago(30) },
+          { id: gid(), name: 'Medicine Ball',        price: 40,    date: ago(28) },
+          { id: gid(), name: 'Ab Roller',            price: 20,    date: ago(27) },
+          { id: gid(), name: 'Foam Roller',          price: 18,    date: ago(25) },
+          { id: gid(), name: 'Yoga Mat',             price: 22,    date: ago(23) },
+          { id: gid(), name: 'Stationary Bike',      price: 180,   date: ago(20) },
+          { id: gid(), name: 'Elliptical',           price: 550.03,date: ago(16) },
+        ],
+        unsoldItems: [
+          { id: gid(), name: 'Bike',        estimatedValue: 100 },
+          { id: gid(), name: 'Gym Setup',   estimatedValue: 150 },
+          { id: gid(), name: 'Walking Pad', estimatedValue: 100 },
+          { id: gid(), name: 'Treadmill',   estimatedValue: 200 },
+        ]
+      },
+      {
+        id: 'p4', name: 'Standing Desk O4',
+        purchaseCost: 150, shippingCost: 297.49,
+        notes: 'Standing desk lot. Moved most of them quickly.',
+        status: 'active', dateAdded: ago(30),
+        soldItems: [
+          { id: gid(), name: 'Standing Desk', price: 150, date: ago(28) },
+          { id: gid(), name: 'Standing Desk', price: 150, date: ago(25) },
+          { id: gid(), name: 'Standing Desk', price: 130, date: ago(22) },
+          { id: gid(), name: 'Standing Desk', price: 125, date: ago(18) },
+          { id: gid(), name: 'Standing Desk', price: 130, date: ago(14) },
+        ],
+        unsoldItems: [
+          { id: gid(), name: 'Standing Desk', estimatedValue: 150 },
+        ]
+      },
+      {
+        id: 'p5', name: 'Exercise Equipment O5',
+        purchaseCost: 225, shippingCost: 380.94,
+        notes: 'Latest exercise pallet. Heavy items — some need repair.',
+        status: 'active', dateAdded: ago(20),
+        soldItems: [
+          { id: gid(), name: 'Floor Mat',              price: 40,  date: ago(18) },
+          { id: gid(), name: 'Floor Mat',              price: 40,  date: ago(18) },
+          { id: gid(), name: 'Floor Mat',              price: 40,  date: ago(16) },
+          { id: gid(), name: 'Adjustable Dumbbell Set',price: 140, date: ago(14) },
+        ],
+        unsoldItems: [
+          { id: gid(), name: 'Treadmill',                estimatedValue: 525 },
+          { id: gid(), name: 'Treadmill (needs repair)', estimatedValue: 175 },
+          { id: gid(), name: 'Home Gym',                 estimatedValue: 350 },
+          { id: gid(), name: 'Home Gym #2',              estimatedValue: 150 },
+        ]
+      }
+    ]
+  };
+}
+
+// ═══════════════════════════════════════════════════════
+// PERSISTENCE
+// ═══════════════════════════════════════════════════════
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) { state = JSON.parse(raw); return; }
+  } catch(e) {}
+  state = getDefaultState();
+  saveState();
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+// ═══════════════════════════════════════════════════════
+// CALCULATIONS
+// ═══════════════════════════════════════════════════════
+function palletTotalCost(p) {
+  return p.purchaseCost + p.shippingCost;
+}
+function palletRevenue(p) {
+  return p.soldItems.reduce((s, i) => s + i.price, 0);
+}
+function palletUnsoldValue(p) {
+  return p.unsoldItems.reduce((s, i) => s + i.estimatedValue, 0);
+}
+function palletActualPL(p) {
+  return palletRevenue(p) - palletTotalCost(p);
+}
+function palletProjectedPL(p) {
+  return palletRevenue(p) + palletUnsoldValue(p) - palletTotalCost(p);
+}
+
+function globalStats() {
+  const ps = state.pallets;
+  return {
+    totalInvested: ps.reduce((s,p) => s + palletTotalCost(p), 0),
+    totalRevenue:  ps.reduce((s,p) => s + palletRevenue(p), 0),
+    totalActualPL: ps.reduce((s,p) => s + palletActualPL(p), 0),
+    totalProjectedPL: ps.reduce((s,p) => s + palletProjectedPL(p), 0),
+    totalUnsold:   ps.reduce((s,p) => s + p.unsoldItems.length, 0),
+    totalUnsoldValue: ps.reduce((s,p) => s + palletUnsoldValue(p), 0),
+    active:    ps.filter(p => p.status === 'active').length,
+    completed: ps.filter(p => p.status === 'completed').length,
+  };
+}
+
+// ═══════════════════════════════════════════════════════
+// FORMATTING
+// ═══════════════════════════════════════════════════════
+function fmt(n) {
+  const abs = Math.abs(n);
+  const str = abs.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (n < 0 ? '-' : '') + '$' + str;
+}
+function fmtDate(s) {
+  if (!s) return '';
+  const d = new Date(s + 'T12:00:00');
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+function plClass(n) {
+  return n > 0 ? 'green' : n < 0 ? 'red' : 'amber';
+}
+function plSign(n) {
+  return n >= 0 ? '+' : '';
+}
+
+// ═══════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════
+function navigate(view, palletId) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+  currentView = view;
+  const el = document.getElementById('view-' + (view === 'detail' ? 'detail' : view));
+  if (el) {
+    el.classList.add('active');
+    el.classList.add('fade-in');
+    setTimeout(() => el.classList.remove('fade-in'), 300);
+  }
+
+  const navBtn = document.querySelector(`.nav-btn[data-view="${view}"]`);
+  if (navBtn) navBtn.classList.add('active');
+  else if (view === 'detail') {
+    document.querySelector('.nav-btn[data-view="pallets"]').classList.add('active');
+  }
+
+  if (view === 'dashboard') renderDashboard();
+  else if (view === 'pallets') renderPallets();
+  else if (view === 'detail' && palletId) {
+    currentPalletId = palletId;
+    renderDetail(palletId);
+  }
+  else if (view === 'add-pallet') resetAddForm();
+
+  window.scrollTo(0, 0);
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER: DASHBOARD
+// ═══════════════════════════════════════════════════════
+function renderDashboard() {
+  const g = globalStats();
+  const today = new Date().toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+  document.getElementById('dash-date').textContent = today;
+
+  const apl = g.totalActualPL;
+  const ppl = g.totalProjectedPL;
+  const aplCls = plClass(apl);
+  const pplCls = plClass(ppl);
+
+  document.getElementById('dash-stats').innerHTML = `
+    <div class="stat-card" style="--accent-color:var(--red)">
+      <div class="stat-label">Total Invested</div>
+      <div class="stat-value">${fmt(g.totalInvested)}</div>
+      <div class="stat-hint">Across ${state.pallets.length} pallets</div>
+    </div>
+    <div class="stat-card" style="--accent-color:var(--green)">
+      <div class="stat-label">Total Revenue</div>
+      <div class="stat-value green">${fmt(g.totalRevenue)}</div>
+      <div class="stat-hint">Cash collected</div>
+    </div>
+    <div class="stat-card" style="--accent-color:var(--${aplCls})">
+      <div class="stat-label">Actual P&L</div>
+      <div class="stat-value ${aplCls}">${plSign(apl)}${fmt(apl)}</div>
+      <div class="stat-hint">Sold items only</div>
+    </div>
+    <div class="stat-card" style="--accent-color:var(--${pplCls})">
+      <div class="stat-label">Projected P&L</div>
+      <div class="stat-value ${pplCls}">${plSign(ppl)}${fmt(ppl)}</div>
+      <div class="stat-hint">Incl. unsold est.</div>
+    </div>
+    <div class="stat-card" style="--accent-color:var(--amber)">
+      <div class="stat-label">Pallets</div>
+      <div class="stat-value">${state.pallets.length}</div>
+      <div class="stat-hint">${g.active} active · ${g.completed} completed</div>
+    </div>
+    <div class="stat-card" style="--accent-color:var(--blue)">
+      <div class="stat-label">Unsold Items</div>
+      <div class="stat-value">${g.totalUnsold}</div>
+      <div class="stat-hint">Est. ${fmt(g.totalUnsoldValue)} value</div>
+    </div>
+  `;
+
+  // Progress bar — revenue vs invested
+  const pct = g.totalInvested > 0 ? Math.min((g.totalRevenue / g.totalInvested) * 100, 150) : 0;
+  const displayPct = Math.round((g.totalRevenue / g.totalInvested) * 100);
+  const isLoss = g.totalActualPL < 0;
+  document.getElementById('dash-progress').innerHTML = `
+    <div class="progress-header">
+      <div class="progress-title">Revenue Recovery</div>
+      <div class="progress-pct">${displayPct}% recovered</div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill${isLoss ? ' loss' : ''}" style="width:${Math.min(pct, 100)}%"></div>
+    </div>
+    <div class="progress-labels">
+      <div class="progress-lbl">Invested: <span>${fmt(g.totalInvested)}</span></div>
+      <div class="progress-lbl">Revenue: <span>${fmt(g.totalRevenue)}</span></div>
+    </div>
+  `;
+
+  document.getElementById('dash-count').textContent = state.pallets.length + ' total';
+
+  const miniWrap = document.getElementById('dash-mini-cards');
+  if (!state.pallets.length) {
+    miniWrap.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📦</div><div class="empty-state-title">No pallets yet</div><div class="empty-state-sub">Tap Add Pallet to get started</div></div>`;
+    return;
+  }
+  miniWrap.innerHTML = state.pallets.map(p => {
+    const apl = palletActualPL(p);
+    const revenue = palletRevenue(p);
+    const cls = apl > 0 ? 'green' : apl < 0 ? 'red' : 'amber';
+    return `<div class="mini-card" onclick="navigate('detail','${p.id}')">
+      <div>
+        <div class="mini-card-name">${p.name}</div>
+        <div class="mini-card-meta">${fmt(palletTotalCost(p))} in · ${p.soldItems.length} sold · ${p.unsoldItems.length} unsold</div>
+      </div>
+      <div class="mini-card-right">
+        <div class="mini-card-pl ${cls}">${plSign(apl)}${fmt(apl)}</div>
+        <div class="badge ${apl > 0 ? 'completed' : apl < 0 && p.unsoldItems.length === 0 ? 'loss' : 'active'}" style="margin-top:5px">${p.status}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER: PALLETS LIST
+// ═══════════════════════════════════════════════════════
+function renderPallets() {
+  const wrap = document.getElementById('pallet-cards-list');
+  if (!state.pallets.length) {
+    wrap.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📦</div><div class="empty-state-title">No pallets yet</div><div class="empty-state-sub">Tap the + button below to log your first pallet</div></div>`;
+    return;
+  }
+
+  wrap.innerHTML = state.pallets.map(p => {
+    const cost    = palletTotalCost(p);
+    const revenue = palletRevenue(p);
+    const unsoldV = palletUnsoldValue(p);
+    const apl     = palletActualPL(p);
+    const ppl     = palletProjectedPL(p);
+    const isProfit = apl > 0;
+    const isLoss   = apl < 0 && p.unsoldItems.length === 0;
+    const cardCls  = isProfit ? 'profitable' : isLoss ? 'loss-card' : 'in-progress';
+    const plCls    = plClass(apl);
+    const pplCls   = plClass(ppl);
+    const badgeCls = p.status === 'completed' ? (isProfit ? 'completed' : 'loss') : 'active';
+
+    return `<div class="pallet-card ${cardCls}" onclick="navigate('detail','${p.id}')">
+      <div class="pallet-card-header">
+        <div>
+          <div class="pallet-card-name">${p.name}</div>
+          <div class="pallet-card-costs">Purchase ${fmt(p.purchaseCost)} + Ship ${fmt(p.shippingCost)} = ${fmt(cost)} in</div>
+          <div style="margin-top:8px"><span class="badge ${badgeCls}">${p.status}</span></div>
+        </div>
+        <div class="pallet-card-pl">
+          <div class="pallet-card-pl-val ${plCls}">${plSign(apl)}${fmt(apl)}</div>
+          <div class="pallet-card-pl-lbl">Actual P&L</div>
+        </div>
+      </div>
+      ${p.unsoldItems.length > 0 ? `
+      <div class="projected-row">
+        <span>Projected (+ unsold est.)</span>
+        <span class="projected-val ${pplCls}">${plSign(ppl)}${fmt(ppl)}</span>
+      </div>` : ''}
+      <div class="pallet-card-footer">
+        <div class="pallet-card-stat">Revenue <strong>${fmt(revenue)}</strong></div>
+        <div class="pallet-card-stat">${p.soldItems.length} sold</div>
+        ${p.unsoldItems.length > 0 ? `<div class="pallet-card-stat">${p.unsoldItems.length} unsold</div>` : ''}
+        <div class="pallet-card-arrow">›</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER: PALLET DETAIL
+// ═══════════════════════════════════════════════════════
+function renderDetail(id) {
+  const p = state.pallets.find(x => x.id === id);
+  if (!p) { navigate('pallets'); return; }
+
+  const cost    = palletTotalCost(p);
+  const revenue = palletRevenue(p);
+  const unsoldV = palletUnsoldValue(p);
+  const apl     = palletActualPL(p);
+  const ppl     = palletProjectedPL(p);
+  const aplCls  = plClass(apl);
+  const pplCls  = plClass(ppl);
+  const badgeCls = p.status === 'completed' ? (apl > 0 ? 'completed' : 'loss') : 'active';
+
+  const soldRows = p.soldItems.length
+    ? p.soldItems.map(i => `
+        <div class="item-row">
+          <div class="item-row-left">
+            <div class="item-name">${escHtml(i.name)}</div>
+            ${i.date ? `<div class="item-date">${fmtDate(i.date)}</div>` : ''}
+          </div>
+          <div class="item-price sold">${fmt(i.price)}</div>
+          <button class="item-delete" onclick="confirmDeleteSale('${p.id}','${i.id}',event)" title="Delete">×</button>
+        </div>`).join('')
+    : `<div class="items-empty">No sales logged yet</div>`;
+
+  const unsoldRows = p.unsoldItems.length
+    ? p.unsoldItems.map(i => `
+        <div class="item-row">
+          <div class="item-row-left">
+            <div class="item-name">${escHtml(i.name)}</div>
+            <div class="item-date">Estimated value</div>
+          </div>
+          <div class="item-price unsold">${fmt(i.estimatedValue)}</div>
+          <button class="item-delete" onclick="confirmDeleteUnsold('${p.id}','${i.id}',event)" title="Delete">×</button>
+        </div>`).join('')
+    : `<div class="items-empty">No unsold items tracked</div>`;
+
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-hero">
+      <div class="detail-hero-top">
+        <div>
+          <div class="detail-name">${escHtml(p.name)}</div>
+          <span class="badge ${badgeCls}">${p.status}</span>
+          ${p.notes ? `<div class="detail-notes">${escHtml(p.notes)}</div>` : ''}
+        </div>
+        <button class="btn btn-secondary" style="width:auto;padding:8px 14px;font-size:12px" onclick="openEditModal('${p.id}')">
+          Edit
+        </button>
+      </div>
+      <div class="detail-cost-row">
+        <div class="detail-cost-chip">
+          <div class="detail-cost-lbl">Purchase</div>
+          <div class="detail-cost-val">${fmt(p.purchaseCost)}</div>
+        </div>
+        <div class="detail-cost-chip">
+          <div class="detail-cost-lbl">Shipping</div>
+          <div class="detail-cost-val">${fmt(p.shippingCost)}</div>
+        </div>
+        <div class="detail-cost-chip">
+          <div class="detail-cost-lbl">Total In</div>
+          <div class="detail-cost-val">${fmt(cost)}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pl-panel">
+      <div class="pl-panel-title">P&L Breakdown</div>
+      <div class="pl-rows">
+        <div class="pl-row">
+          <div class="pl-row-lbl">Total Invested</div>
+          <div class="pl-row-val red">-${fmt(cost)}</div>
+        </div>
+        <div class="pl-row">
+          <div class="pl-row-lbl">Revenue (${p.soldItems.length} sales)</div>
+          <div class="pl-row-val green">+${fmt(revenue)}</div>
+        </div>
+        <div class="pl-divider"></div>
+        <div class="pl-total-row">
+          <div class="pl-total-lbl">Actual P&L</div>
+          <div class="pl-total-val ${aplCls}">${plSign(apl)}${fmt(apl)}</div>
+        </div>
+        ${p.unsoldItems.length > 0 ? `
+        <div class="pl-divider"></div>
+        <div class="pl-row">
+          <div class="pl-row-lbl">Unsold est. (${p.unsoldItems.length} items)</div>
+          <div class="pl-row-val amber">+${fmt(unsoldV)}</div>
+        </div>
+        <div class="pl-total-row">
+          <div class="pl-total-lbl" style="color:var(--text3)">Projected P&L</div>
+          <div class="pl-total-val ${pplCls}" style="font-size:16px">${plSign(ppl)}${fmt(ppl)}</div>
+        </div>` : ''}
+      </div>
+    </div>
+
+    <div class="items-section">
+      <div class="items-section-hdr">
+        <div class="items-section-title">💰 Sales (${p.soldItems.length})</div>
+        <div class="items-section-total">${fmt(revenue)}</div>
+      </div>
+      <div class="items-list">${soldRows}</div>
+      <button class="add-item-btn" onclick="openSaleModal('${p.id}')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Add Sale
+      </button>
+    </div>
+
+    <div class="items-section">
+      <div class="items-section-hdr">
+        <div class="items-section-title">📦 Unsold Items (${p.unsoldItems.length})</div>
+        <div class="items-section-total unsold">${fmt(unsoldV)}</div>
+      </div>
+      <div class="items-list">${unsoldRows}</div>
+      <button class="add-item-btn" onclick="openUnsoldModal('${p.id}')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Add Unsold Item
+      </button>
+    </div>
+
+    <div style="margin-top:8px;margin-bottom:8px">
+      <button class="btn btn-danger" style="width:100%" onclick="confirmDeletePallet('${p.id}')">
+        Delete This Pallet
+      </button>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════════
+// MODALS
+// ═══════════════════════════════════════════════════════
+let activeSaleTarget = null;
+let activeUnsoldTarget = null;
+let activeEditTarget = null;
+
+function openSaleModal(palletId) {
+  activeSaleTarget = palletId;
+  document.getElementById('sale-name').value = '';
+  document.getElementById('sale-price').value = '';
+  document.getElementById('sale-date').value = new Date().toISOString().split('T')[0];
+  openModal('modal-sale');
+  setTimeout(() => document.getElementById('sale-name').focus(), 350);
+}
+function openUnsoldModal(palletId) {
+  activeUnsoldTarget = palletId;
+  document.getElementById('unsold-name').value = '';
+  document.getElementById('unsold-value').value = '';
+  openModal('modal-unsold');
+  setTimeout(() => document.getElementById('unsold-name').focus(), 350);
+}
+function openEditModal(palletId) {
+  activeEditTarget = palletId;
+  const p = state.pallets.find(x => x.id === palletId);
+  if (!p) return;
+  document.getElementById('edit-name').value = p.name;
+  document.getElementById('edit-purchase').value = p.purchaseCost;
+  document.getElementById('edit-shipping').value = p.shippingCost;
+  document.getElementById('edit-notes').value = p.notes || '';
+  editStatus = p.status;
+  updateEditStatusBtns();
+  openModal('modal-edit');
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// ═══════════════════════════════════════════════════════
+// FORM SUBMISSIONS
+// ═══════════════════════════════════════════════════════
+function submitSale() {
+  const name  = document.getElementById('sale-name').value.trim();
+  const price = parseFloat(document.getElementById('sale-price').value);
+  const date  = document.getElementById('sale-date').value;
+  if (!name || isNaN(price) || price <= 0) { toast('Please fill in all fields', false); return; }
+
+  const p = state.pallets.find(x => x.id === activeSaleTarget);
+  if (!p) return;
+  p.soldItems.push({ id: gid(), name, price, date });
+  saveState();
+  closeModal('modal-sale');
+  renderDetail(activeSaleTarget);
+  toast('Sale logged! 💰', true);
+}
+
+function submitUnsold() {
+  const name  = document.getElementById('unsold-name').value.trim();
+  const val   = parseFloat(document.getElementById('unsold-value').value);
+  if (!name || isNaN(val) || val < 0) { toast('Please fill in all fields', false); return; }
+
+  const p = state.pallets.find(x => x.id === activeUnsoldTarget);
+  if (!p) return;
+  p.unsoldItems.push({ id: gid(), name, estimatedValue: val });
+  saveState();
+  closeModal('modal-unsold');
+  renderDetail(activeUnsoldTarget);
+  toast('Item added', true);
+}
+
+function submitEdit() {
+  const name     = document.getElementById('edit-name').value.trim();
+  const purchase = parseFloat(document.getElementById('edit-purchase').value);
+  const shipping = parseFloat(document.getElementById('edit-shipping').value);
+  const notes    = document.getElementById('edit-notes').value.trim();
+  if (!name || isNaN(purchase) || isNaN(shipping)) { toast('Please fill required fields', false); return; }
+
+  const p = state.pallets.find(x => x.id === activeEditTarget);
+  if (!p) return;
+  p.name = name;
+  p.purchaseCost = purchase;
+  p.shippingCost = shipping;
+  p.notes = notes;
+  p.status = editStatus;
+  saveState();
+  closeModal('modal-edit');
+  renderDetail(activeEditTarget);
+  toast('Pallet updated', true);
+}
+
+function submitPallet() {
+  const name     = document.getElementById('inp-name').value.trim();
+  const purchase = parseFloat(document.getElementById('inp-purchase').value);
+  const shipping = parseFloat(document.getElementById('inp-shipping').value) || 0;
+  const notes    = document.getElementById('inp-notes').value.trim();
+  if (!name || isNaN(purchase)) { toast('Name and purchase cost required', false); return; }
+
+  const p = {
+    id: gid(), name, purchaseCost: purchase, shippingCost: shipping,
+    notes, status: formStatus,
+    dateAdded: new Date().toISOString().split('T')[0],
+    soldItems: [], unsoldItems: []
+  };
+  state.pallets.push(p);
+  saveState();
+  toast('Pallet added! 📦', true);
+  navigate('detail', p.id);
+}
+
+// ═══════════════════════════════════════════════════════
+// STATUS TOGGLES
+// ═══════════════════════════════════════════════════════
+function setFormStatus(s) {
+  formStatus = s;
+  document.getElementById('btn-status-active').className = 'status-toggle-btn' + (s === 'active' ? ' sel-active' : '');
+  document.getElementById('btn-status-completed').className = 'status-toggle-btn' + (s === 'completed' ? ' sel-completed' : '');
+}
+function setEditStatus(s) {
+  editStatus = s;
+  updateEditStatusBtns();
+}
+function updateEditStatusBtns() {
+  document.getElementById('edit-btn-active').className = 'status-toggle-btn' + (editStatus === 'active' ? ' sel-active' : '');
+  document.getElementById('edit-btn-completed').className = 'status-toggle-btn' + (editStatus === 'completed' ? ' sel-completed' : '');
+}
+
+// ═══════════════════════════════════════════════════════
+// DELETE CONFIRM
+// ═══════════════════════════════════════════════════════
+function confirmDeleteSale(palletId, saleId, e) {
+  e.stopPropagation();
+  showConfirm('Delete Sale?', 'This sale record will be removed permanently.', () => {
+    const p = state.pallets.find(x => x.id === palletId);
+    if (!p) return;
+    p.soldItems = p.soldItems.filter(i => i.id !== saleId);
+    saveState();
+    renderDetail(palletId);
+    toast('Sale removed', true);
+  });
+}
+function confirmDeleteUnsold(palletId, itemId, e) {
+  e.stopPropagation();
+  showConfirm('Remove Item?', 'This unsold item will be removed from the list.', () => {
+    const p = state.pallets.find(x => x.id === palletId);
+    if (!p) return;
+    p.unsoldItems = p.unsoldItems.filter(i => i.id !== itemId);
+    saveState();
+    renderDetail(palletId);
+    toast('Item removed', true);
+  });
+}
+function confirmDeletePallet(palletId) {
+  const p = state.pallets.find(x => x.id === palletId);
+  if (!p) return;
+  showConfirm('Delete Pallet?', `"${p.name}" and all its data will be permanently deleted.`, () => {
+    state.pallets = state.pallets.filter(x => x.id !== palletId);
+    saveState();
+    toast('Pallet deleted', true);
+    navigate('pallets');
+  });
+}
+
+function showConfirm(title, body, cb) {
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-body').textContent = body;
+  confirmCallback = cb;
+  document.getElementById('confirm-overlay').classList.add('open');
+}
+function closeConfirm() {
+  confirmCallback = null;
+  document.getElementById('confirm-overlay').classList.remove('open');
+}
+function runConfirm() {
+  closeConfirm();
+  if (confirmCallback) confirmCallback();
+}
+
+// ═══════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════
+function toast(msg, success) {
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast' + (success ? ' success' : '');
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 2200);
+}
+
+// ═══════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function resetAddForm() {
+  document.getElementById('inp-name').value = '';
+  document.getElementById('inp-purchase').value = '';
+  document.getElementById('inp-shipping').value = '';
+  document.getElementById('inp-notes').value = '';
+  formStatus = 'active';
+  setFormStatus('active');
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+loadState();
+navigate('dashboard');
+</script>
+</body>
+</html>
